@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Psychology Hangman</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #4e3a73, #6a5aa3);
+    color: #e0d7f5;
+    text-align: center;
+    padding: 20px;
+  }
+  h1 {
+    margin-bottom: 5px;
+    text-shadow: 1px 1px 5px #2b1e54;
+  }
+  #scoreDisplay {
+    margin-bottom: 15px;
+    font-size: 1.3em;
+    font-weight: bold;
+    color: #d6c4f0;
+    text-shadow: 1px 1px 3px #2b1e54;
+  }
+  #hint {
+    font-style: italic;
+    margin: 15px 0;
+    font-size: 1.2em;
+    color: #cbb9f7;
+    text-shadow: 1px 1px 3px #3a2a6d;
+  }
+  #wordDisplay {
+    font-size: 2.5em;
+    letter-spacing: 12px;
+    margin: 20px 0;
+    text-shadow: 2px 2px 6px #2b1e54;
+  }
+  #letters {
+    margin-top: 20px;
+  }
+  .letter-btn {
+    background-color: #7f67b3;
+    border: none;
+    margin: 4px;
+    padding: 12px 15px;
+    font-size: 1.1em;
+    cursor: pointer;
+    border-radius: 5px;
+    transition: background-color 0.3s, box-shadow 0.3s;
+    user-select: none;
+    color: #e6dbff;
+    box-shadow: 0 0 5px #8f7ecf;
+  }
+  .letter-btn:hover:not(:disabled) {
+    background-color: #a890d3;
+    box-shadow: 0 0 10px #c1b3ff;
+  }
+  .letter-btn:disabled {
+    background-color: #4a3c6f;
+    cursor: default;
+    color: #7e6ea9;
+    box-shadow: none;
+  }
+  #message {
+    margin-top: 25px;
+    font-size: 1.4em;
+    font-weight: bold;
+    color: #d1c0ff;
+    text-shadow: 1px 1px 4px #3a2a6d;
+  }
+  #resetBtn, #historyBtn {
+    margin-top: 30px;
+    padding: 12px 30px;
+    font-size: 1.2em;
+    background: linear-gradient(135deg, #7f67b3, #a890d3);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-right: 10px;
+    color: #f0e9ff;
+    box-shadow: 0 0 10px #9d8adc;
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+  #resetBtn:hover, #historyBtn:hover {
+    background: linear-gradient(135deg, #a890d3, #c7b9f5);
+    box-shadow: 0 0 15px #c7b9f5;
+  }
+  #triesLeft {
+    margin-top: 15px;
+    font-size: 1.2em;
+    color: #d6c4f0;
+    text-shadow: 1px 1px 3px #3a2a6d;
+  }
+  /* History modal styles */
+  #historySection {
+    display: none;
+    background: linear-gradient(145deg, #372b5d, #5e4e8a);
+    color: #e1dfff;
+    position: fixed;
+    top: 10%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    max-width: 600px;
+    max-height: 70%;
+    overflow-y: auto;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 25px #6a5aa3;
+    z-index: 1000;
+  }
+  #historySection h3 {
+    margin-top: 0;
+    color: #d0c1f7;
+    text-shadow: 1px 1px 4px #3a2a6d;
+  }
+  #historyList {
+    text-align: left;
+    margin-top: 10px;
+  }
+  #historyList ul {
+    padding-left: 20px;
+  }
+  #historyList li {
+    padding: 6px 0;
+    border-bottom: 1px solid #836fc1;
+  }
+  #closeHistoryBtn {
+    margin-top: 15px;
+    padding: 10px 20px;
+    background: #7f67b3;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    color: white;
+    box-shadow: 0 0 8px #9d8adc;
+    transition: background 0.3s;
+  }
+  #closeHistoryBtn:hover {
+    background: #a890d3;
+    box-shadow: 0 0 12px #c7b9f5;
+  }
+  /* Canvas styling */
+  #hangmanCanvas {
+    background-color: #4a3c6f;
+    margin: 10px auto;
+    display: block;
+    border-radius: 8px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Psychology Hangman</h1>
+<div id="scoreDisplay">Score: 0</div>
+<div id="hint">Click "Start Game" to play</div>
+<div id="wordDisplay"></div>
+<div id="triesLeft"></div>
+
+<!-- Hangman drawing canvas -->
+<canvas id="hangmanCanvas" width="200" height="250"></canvas>
+
+<div id="letters"></div>
+<div id="message"></div>
+<button id="resetBtn" onclick="startGame()">Start Game</button>
+<button id="historyBtn" onclick="showHistory()">View History</button>
+
+<!-- History Section -->
+<div id="historySection">
+  <h3>Game History</h3>
+  <div id="historyList">No games played yet.</div>
+  <button id="closeHistoryBtn" onclick="closeHistory()">Close</button>
+</div>
+
+<script>
+  const words = [
+    {word: "memory", hint: "The mental capacity to store and recall information."},
+    {word: "freud", hint: "Known as the father of psychoanalysis."},
+    {word: "dream", hint: "Mental activity during sleep."},
+    {word: "stress", hint: "What you feel when you're overwhelmed or under pressure."},
+    {word: "therapy", hint: "A way to treat mental or emotional problems."},
+    {word: "phobia", hint: "An irrational fear of something."},
+    {word: "anger", hint: "A strong feeling of displeasure."},
+    {word: "iq", hint: "A score that reflects intelligence level."},
+    {word: "operantconditioning", hint: "Learning through rewards and punishments."},
+    {word: "attachment", hint: "The emotional bond between child and caregiver."},
+    {word: "subconscious", hint: "The part of the mind you're unaware of, but influences behavior."},
+    {word: "cognitive", hint: "A word related to mental processes like thinking and learning."},
+    {word: "psychologist", hint: "A professional who studies mental processes and behavior."},
+    {word: "defensemechanism", hint: "Unconscious way of protecting oneself from anxiety."},
+    {word: "pavlov", hint: "He trained dogs to salivate at the sound of a bell."},
+    {word: "introvert", hint: "Someone who feels more energized by solitude than socializing."},
+    {word: "trauma", hint: "A deeply distressing or disturbing experience."},
+    {word: "bulimia", hint: "An eating disorder involving bingeing and purging."},
+    {word: "neuroplasticity", hint: "The brain’s ability to change and adapt."},
+    {word: "dissociativeidentitydisorder", hint: "Formerly called multiple personality disorder."},
+    {word: "selfactualization", hint: "Maslow’s highest human need."},
+    {word: "biopsychosocialmodel", hint: "A model combining biology, psychology, and social factors."},
+    {word: "electroconvulsivetherapy", hint: "A treatment involving electric currents for severe depression."},
+    {word: "anterogradeamnesia", hint: "The inability to form new memories."},
+    {word: "obsessivecompulsivedisorder", hint: "Involves unwanted thoughts and repetitive behaviors."},
+    {word: "repression", hint: "Unconsciously pushing unpleasant thoughts out of awareness."},
+    {word: "transference", hint: "Redirecting feelings for someone onto the therapist."},
+    {word: "bystandereffect", hint: "The more people around, the less likely anyone helps."}
+  ];
+
+  let selectedWord = "";
+  let displayedWord = [];
+  let triesLeft = 6;
+  let guessedLetters = new Set();
+
+  const hintEl = document.getElementById("hint");
+  const wordDisplayEl = document.getElementById("wordDisplay");
+  const lettersEl = document.getElementById("letters");
+  const messageEl = document.getElementById("message");
+  const triesLeftEl = document.getElementById("triesLeft");
+  const resetBtn = document.getElementById("resetBtn");
+  const scoreDisplayEl = document.getElementById("scoreDisplay");
+  const historySection = document.getElementById("historySection");
+  const historyList = document.getElementById("historyList");
+
+  // Canvas setup
+  const canvas = document.getElementById('hangmanCanvas');
+  const ctx = canvas.getContext('2d');
+
+  function clearCanvas() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  function drawHangman(stage) {
+    ctx.strokeStyle = '#e0d7f5';
+    ctx.lineWidth = 3;
+
+    // Base
+    if(stage > 0) {
+      ctx.beginPath();
+      ctx.moveTo(10, 230);
+      ctx.lineTo(190, 230);
+      ctx.stroke();
+    }
+
+    // Pole
+    if(stage > 1) {
+      ctx.beginPath();
+      ctx.moveTo(50, 230);
+      ctx.lineTo(50, 20);
+      ctx.stroke();
+    }
+
+    // Beam
+    if(stage > 2) {
+      ctx.beginPath();
+      ctx.moveTo(50, 20);
+      ctx.lineTo(140, 20);
+      ctx.stroke();
+    }
+
+    // Rope
+    if(stage > 3) {
+      ctx.beginPath();
+      ctx.moveTo(140, 20);
+      ctx.lineTo(140, 50);
+      ctx.stroke();
+    }
+
+    // Head
+    if(stage > 4) {
+      ctx.beginPath();
+      ctx.arc(140, 70, 20, 0, Math.PI * 2, true); // Head circle
+      ctx.stroke();
+    }
+
+    // Body + limbs
+    if(stage > 5) {
+      // Body
+      ctx.beginPath();
+      ctx.moveTo(140, 90);
+      ctx.lineTo(140, 160);
+      ctx.stroke();
+
+      // Left arm
+      ctx.beginPath();
+      ctx.moveTo(140, 110);
+      ctx.lineTo(110, 140);
+      ctx.stroke();
+
+      // Right arm
+      ctx.beginPath();
+      ctx.moveTo(140, 110);
+      ctx.lineTo(170, 140);
+      ctx.stroke();
+
+      // Left leg
+      ctx.beginPath();
+      ctx.moveTo(140, 160);
+      ctx.lineTo(110, 200);
+      ctx.stroke();
+
+      // Right leg
+      ctx.beginPath();
+      ctx.moveTo(140, 160);
+      ctx.lineTo(170, 200);
+      ctx.stroke();
+    }
+  }
+
+  // Load score from localStorage or start at 0
+  let score = parseInt(localStorage.getItem('hangmanScore')) || 0;
+  updateScoreDisplay();
+
+  // Load used word indexes from localStorage or empty array
+  let usedIndexes = JSON.parse(localStorage.getItem('usedWordIndexes') || "[]");
+
+  function updateScoreDisplay() {
+    scoreDisplayEl.textContent = `Score: ${score}`;
+  }
+
+  function startGame() {
+    messageEl.textContent = ""; // Clear any previous messages
+
+    const today = new Date();
+    const dayOfWeek = today.getDay(); // Sunday = 0, Wednesday = 3
+    const lastPlayedStr = localStorage.getItem('lastPlayed'); // format yyyy-mm-dd
+    const todayStr = today.toISOString().split('T')[0];
+
+    if (dayOfWeek !== 3) { // Only Wednesday
+      messageEl.textContent = "You can only play the game on Wednesdays. See you then!";
+      return;
+    }
+
+    if (lastPlayedStr === todayStr) {
+      messageEl.textContent = "You've already played today. Come back next Wednesday!";
+      return;
+    }
+
+    if (usedIndexes.length >= words.length) {
+      messageEl.textContent = "You've played all available words! Thanks for playing.";
+      return;
+    }
+
+    // Check if lastPlayed is present and check missed Wednesdays
+    if (lastPlayedStr) {
+      const lastPlayedDate = new Date(lastPlayedStr);
+      const daysDiff = Math.floor((today - lastPlayedDate) / (1000 * 60 * 60 * 24));
+
+      // Check if any Wednesday(s) missed between lastPlayed and today
+      let missedWednesday = false;
+      for(let i = 1; i < daysDiff; i++){
+        const checkDate = new Date(lastPlayedDate);
+        checkDate.setDate(lastPlayedDate.getDate() + i);
+        if(checkDate.getDay() === 3){
+          missedWednesday = true;
+          break;
+        }
+      }
+
+      if(missedWednesday){
+        score = 0; // reset if missed any Wednesday
+        usedIndexes = []; // reset used words
+        localStorage.removeItem('usedWordIndexes');
+        messageEl.textContent = "You missed a Wednesday! Your score and word progress have been reset.";
+      }
+    } else {
+      score = 0;
+      usedIndexes = [];
+      localStorage.removeItem('usedWordIndexes');
+    }
+
+    // Find unused indexes again after possible reset
+    const unusedIndexes = [];
+    for(let i=0; i<words.length; i++){
+      if(!usedIndexes.includes(i)) unusedIndexes.push(i);
+    }
+
+    // Pick random unused word index
+    const randomIndex = unusedIndexes[Math.floor(Math.random() * unusedIndexes.length)];
+    selectedWord = words[randomIndex].word.toLowerCase();
+    const hint = words[randomIndex].hint;
+
+    // Mark word as used and save
+    usedIndexes.push(randomIndex);
+    localStorage.setItem('usedWordIndexes', JSON.stringify(usedIndexes));
+
+    score += 10;
+    localStorage.setItem('hangmanScore', score);
+    localStorage.setItem('lastPlayed', todayStr);
+    updateScoreDisplay();
+
+    // Save to history
+    saveToHistory(todayStr, selectedWord);
+
+    // Reset game state
+    triesLeft = 6;
+    guessedLetters.clear();
+    lettersEl.innerHTML = "";
+    triesLeftEl.textContent = `Tries left: ${triesLeft}`;
+    hintEl.textContent = `Hint: ${hint}`;
+
+    // Prepare display word (underscores)
+    displayedWord = [];
+    for (let char of selectedWord) {
+      displayedWord.push(char === ' ' ? ' ' : '_');
+    }
+    updateWordDisplay();
+
+    // Clear hangman drawing
+    clearCanvas();
+    drawHangman(0);
+
+    // Create alphabet buttons
+    const alphabet = "abcdefghijklmnopqrstuvwxyz";
+    for (let letter of alphabet) {
+      const btn = document.createElement("button");
+      btn.textContent = letter.toUpperCase();
+      btn.classList.add("letter-btn");
+      btn.id = `btn_${letter}`;
+      btn.onclick = () => guessLetter(letter);
+      lettersEl.appendChild(btn);
+    }
+  }
+
+  // Save played date and word to localStorage history
+  function saveToHistory(date, word) {
+    let history = JSON.parse(localStorage.getItem('gameHistory') || "[]");
+    if(word) {
+      history.push({date, word});
+      localStorage.setItem('gameHistory', JSON.stringify(history));
+    }
+  }
+
+  function showHistory() {
+    let history = JSON.parse(localStorage.getItem('gameHistory') || "[]");
+    if(history.length === 0) {
+      historyList.innerHTML = "<p>No games played yet.</p>";
+    } else {
+      let html = "<ul>";
+      for(let entry of history){
+        html += `<li><strong>${entry.date}:</strong> ${entry.word.toUpperCase()}</li>`;
+      }
+      html += "</ul>";
+      historyList.innerHTML = html;
+    }
+    historySection.style.display = "block";
+  }
+
+  function closeHistory() {
+    historySection.style.display = "none";
+  }
+
+  function updateWordDisplay() {
+    wordDisplayEl.textContent = displayedWord.join(" ");
+  }
+
+  function guessLetter(letter) {
+    if (guessedLetters.has(letter)) return;
+    guessedLetters.add(letter);
+
+    document.getElementById(`btn_${letter}`).disabled = true;
+
+    if (selectedWord.includes(letter)) {
+      for (let i = 0; i < selectedWord.length; i++) {
+        if (selectedWord[i] === letter) {
+          displayedWord[i] = letter.toUpperCase();
+        }
+      }
+      updateWordDisplay();
+      checkWin();
+    } else {
+      triesLeft--;
+      triesLeftEl.textContent = `Tries left: ${triesLeft}`;
+      drawHangman(6 - triesLeft);  // Draw hangman parts progressively
+      
+            if (triesLeft === 0) {
+        messageEl.textContent = `Game Over! The word was: ${selectedWord.toUpperCase()}`;
+        disableAllLetters();
+      }
+    }
+  }
+
+  function checkWin() {
+    if (!displayedWord.includes('_')) {
+      messageEl.textContent = "🎉 Congratulations! You guessed the word!";
+      disableAllLetters();
+    }
+  }
+
+  function disableAllLetters() {
+    const buttons = lettersEl.querySelectorAll('button');
+    buttons.forEach(btn => btn.disabled = true);
+  }
+</script>
+</body>
+</html>
+

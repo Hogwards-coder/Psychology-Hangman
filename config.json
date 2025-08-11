@@ -1,0 +1,42 @@
+{
+  "allowedPlayDay": 3,
+  "maxTries": 6,
+  "scorePerWin": 10,
+  "words": [
+    {"word": "memory", "hint": "The mental capacity to store and recall information."},
+    {"word": "freud", "hint": "Known as the father of psychoanalysis."},
+    {"word": "dream", "hint": "Mental activity during sleep."},
+    {"word": "stress", "hint": "What you feel when you're overwhelmed or under pressure."},
+    {"word": "therapy", "hint": "A way to treat mental or emotional problems."},
+    {"word": "phobia", "hint": "An irrational fear of something."},
+    {"word": "anger", "hint": "A strong feeling of displeasure."},
+    {"word": "iq", "hint": "A score that reflects intelligence level."},
+    {"word": "operantconditioning", "hint": "Learning through rewards and punishments."},
+    {"word": "attachment", "hint": "The emotional bond between child and caregiver."},
+    {"word": "subconscious", "hint": "The part of the mind you're unaware of, but influences behavior."},
+    {"word": "cognitive", "hint": "A word related to mental processes like thinking and learning."},
+    {"word": "psychologist", "hint": "A professional who studies mental processes and behavior."},
+    {"word": "defensemechanism", "hint": "Unconscious way of protecting oneself from anxiety."},
+    {"word": "pavlov", "hint": "He trained dogs to salivate at the sound of a bell."},
+    {"word": "introvert", "hint": "Someone who feels more energized by solitude than socializing."},
+    {"word": "trauma", "hint": "A deeply distressing or disturbing experience."},
+    {"word": "bulimia", "hint": "An eating disorder involving bingeing and purging."},
+    {"word": "neuroplasticity", "hint": "The brain’s ability to change and adapt."},
+    {"word": "dissociativeidentitydisorder", "hint": "Formerly called multiple personality disorder."},
+    {"word": "selfactualization", "hint": "Maslow’s highest human need."},
+    {"word": "biopsychosocialmodel", "hint": "A model combining biology, psychology, and social factors."},
+    {"word": "electroconvulsivetherapy", "hint": "A treatment involving electric currents for severe depression."},
+    {"word": "anterogradeamnesia", "hint": "The inability to form new memories."},
+    {"word": "obsessivecompulsivedisorder", "hint": "Involves unwanted thoughts and repetitive behaviors."},
+    {"word": "repression", "hint": "Unconsciously pushing unpleasant thoughts out of awareness."},
+    {"word": "transference", "hint": "Redirecting feelings for someone onto the therapist."},
+    {"word": "bystandereffect", "hint": "The more people around, the less likely anyone helps."}
+  ],
+  "colors": {
+    "backgroundGradientStart": "#4e3a73",
+    "backgroundGradientEnd": "#6a5aa3",
+    "buttonColor": "#7f67b3",
+    "buttonHoverColor": "#a890d3",
+    "textColor": "#e0d7f5"
+  }
+}

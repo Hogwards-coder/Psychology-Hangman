@@ -1,0 +1,71 @@
+# Psychology Hangman Game
+
+A simple browser-based Hangman game with psychology-themed words and hints. The game challenges players to guess a psychology-related word each week, with an interactive hangman drawing that progresses with incorrect guesses.
+
+---
+
+## Features
+
+- **Weekly play:** The game can only be played once per week, specifically on Wednesdays.
+- **Score system:** Earn 10 points for every correct game played.
+- **Word rotation:** Avoid repeating words until the full list is exhausted.
+- **Missed week penalty:** Missing a Wednesday resets the score and word progress.
+- **Visual hangman:** Canvas-based drawing updates with each wrong guess.
+- **History tab:** Track previously played words and dates.
+- **Responsive UI:** Stylish gradient background, buttons, and hints.
+- **Configurable:** Can be easily extended to load settings from a config file.
+
+---
+
+## How to Play
+
+1. Open the `index.html` file in a modern web browser.
+2. Click **Start Game** only on Wednesdays.
+3. Guess letters by clicking on the alphabet buttons.
+4. Correct guesses reveal letters; incorrect guesses draw hangman parts.
+5. You have 6 incorrect tries before the game is over.
+6. View your score and history of played words with the buttons.
+
+---
+
+## File Structure
+
+- `index.html` — Main game HTML, CSS styles, and JavaScript logic.
+- `config.json` (optional) — External configuration file for game settings and words (to be implemented).
+- `README.md` — This documentation file.
+
+---
+
+## Development Notes
+
+- The game uses `localStorage` to save:
+  - Player score
+  - Words already played
+  - Last played date
+  - Game history
+- The hangman is drawn dynamically on an HTML5 canvas.
+- The game resets if a Wednesday is missed between plays.
+- The word list currently includes 30 psychology-themed words with hints.
+
+---
+
+## Future Improvements
+
+- Load word list and settings from an external JSON config file.
+- Add sound effects for correct/wrong guesses.
+- Enhance accessibility for screen readers.
+- Add difficulty levels.
+- Mobile-friendly layout improvements.
+
+---
+
+## License
+
+This project is open source and free to use.
+
+---
+
+## Contact
+
+For questions or feedback, reach out to the developer.
+
